@@ -4,6 +4,8 @@
 
 <p align="center"><img src="preview.png" width="88%" alt="The Resume dialog with three Claude sessions, their cache cost and the total" /></p>
 
+<p align="center"><sub>Every picture is the real app in a test window with invented sessions and data from <code>demo/</code>.</sub></p>
+
 <p align="center"><sub>✓&nbsp;Free,&nbsp;MIT &nbsp;·&nbsp; ✓&nbsp;Runs&nbsp;locally &nbsp;·&nbsp; ✓&nbsp;herdr-app&nbsp;0.1.14+</sub></p>
 
 Part of [Corgi](https://github.com/saefty/herdr-corgi), a set of Herdr mods that plug into each other.

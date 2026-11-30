@@ -115,6 +115,31 @@ where the person picks the ones to bring back. Nothing resumes without a click.
   set it on the demo window only (`demo/setup.sh` says how); never in your real one.
 - Settings writes reformat `settings.json` (2-space JSON); content and key order stay.
 
+## Behavior to preserve
+
+These must still work after any change. People's Claude Code settings and Corgi's popup depend on them.
+
+- Nothing resumes without a click, and Dismiss deletes the listed records.
+- The watcher draws nothing, and one notification appears only when a session is new since the last one.
+- The setup notification appears once per app start for as long as no Claude config dir has the hooks.
+- A session is offered only when its terminal is live, no longer runs Claude, and its transcript file exists.
+- Resume types `cd '<cwd>'; env CLAUDE_CONFIG_DIR='<dir>' claude --resume '<id>'` into the terminal, and the quoting
+  works in sh, bash, zsh and fish.
+- A command with a control character in it is refused.
+- The Claude Code hook prints nothing and always exits 0.
+- Only interactive sessions (`CLAUDE_CODE_ENTRYPOINT=cli`) are recorded.
+- SessionEnd keeps the record when the reason is `other` and deletes it only when the session id matches.
+- Set up and Remove touch only resume's own hook command in each `settings.json`, keep every other hook, and leave a
+  file that isn't a JSON object alone.
+- The records stay `<app home>/data/resume/<terminal>.json` with `terminal`, `session_id`, `cwd`, `config_dir`,
+  `transcript` and `at`.
+- `hook.py` keeps its commands (`status`, `setup`, `remove`, `candidates`, `dismiss`), each printing one JSON
+  object.
+- When `hc ls` fails or lists nothing, no record is deleted.
+- `resume` stays in `corgi.providers`, and `corgi.items.resume` keeps its one row that opens the dialog, written
+  only when it changed.
+- The dialog still opens with `mod.open {name: "resume"}`.
+
 **Done when:** `herdr-app check mods/resume` passes; `python3 mods/resume/test_hook.py` prints "all passed" (it runs
 the resume command through sh, bash, zsh and fish with a folder named `it's a dir \ with $HOME`); after Set up,
 `claude` in a Herdr terminal writes `data/resume/<terminal>.json`, `/exit` deletes it and `kill -HUP <claude's pid>`

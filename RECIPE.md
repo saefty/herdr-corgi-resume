@@ -12,8 +12,8 @@ where the person picks the ones to bring back. Nothing resumes without a click.
 - A notification, level `info`: title "N Claude sessions can be resumed" ("1 Claude session" for one), body "Click
   to choose which ones.". Clicking it runs `mod.open {name: "resume"}`.
 - Once per app start, for as long as no Claude config dir has the hooks: "Resume Claude sessions after a restart",
-  body "Click to set up the Claude Code hooks it needs.", same action. (Not once ever: without the hooks the mod
-  records nothing, and one missed toast would leave it silent for good.)
+  body "Click to set up the Claude Code hooks it needs.", same action. It repeats because without the hooks the mod
+  records nothing, and a single missed toast would leave it silent.
 - The dialog (`mod.json` overlay: `dialog`, 560 × 460), `popover` background, 14 px padding, 10 px gaps:
   - Title "Resume Claude sessions", 14 px semibold; under it in 12 px `muted`: "These terminals ran Claude Code before
     Herdr restarted them. Resuming reloads each conversation, which uses tokens."

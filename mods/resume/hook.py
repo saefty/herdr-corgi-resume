@@ -11,6 +11,7 @@ For the mod (each prints one JSON object):
   candidates    records whose terminal is live but not running Claude, each with its resume command;
                 with --cost also what resuming writes to the prompt cache (tokens, model, ttl, cost)
   dismiss T...  deletes the records of these terminals
+  cwd T         the folder the Claude session in terminal T works in now (its transcript's last cwd), or null
 <app home> is $HERDR_APP_HOME, else ~/.config/herdr-app.
 RESUME_FIXTURE (demo and screenshots only): a JSON file {home, terminals} that stands in for the home folder and
 for `hc ls --json`, so the dialog shows invented sessions instead of the real terminals and config dirs.
@@ -220,9 +221,9 @@ def input_price(model, tokens):
     return 0.50 if p == "claude-haiku-5-5" and tokens > 100_000 else PRICES[p]
 
 
-def last_usage(path, chunk=1 << 16):
-    """(model, usage) of the transcript's last assistant line that has a usage, read backwards in chunks
-    (a transcript can be 50+ MB), or None."""
+def lines_back(path, needle, chunk=1 << 16):
+    """The transcript's JSON lines that contain `needle`, last first, read backwards in chunks (a transcript can be
+    50+ MB)."""
     try:
         with open(path, "rb") as f:
             pos, tail = f.seek(0, os.SEEK_END), b""
@@ -233,18 +234,35 @@ def last_usage(path, chunk=1 << 16):
                 lines = (f.read(step) + tail).split(b"\n")
                 tail = lines.pop(0) if pos > 0 else b""  # may start mid-line: finish it with the next chunk
                 for line in reversed(lines):
-                    if b'"usage"' not in line:
+                    if needle not in line:
                         continue
                     try:
                         d = json.loads(line)
                     except ValueError:
                         continue
-                    m = d.get("message") if isinstance(d, dict) and d.get("type") == "assistant" else None
-                    if (isinstance(m, dict) and isinstance(m.get("usage"), dict) and not d.get("isSidechain")
-                            and m.get("model") != "<synthetic>"):  # <synthetic>: an error Claude Code wrote itself
-                        return m.get("model"), m["usage"]
+                    if isinstance(d, dict):
+                        yield d
     except OSError:
-        pass
+        return
+
+
+def last_usage(path, chunk=1 << 16):
+    """(model, usage) of the transcript's last assistant line that has a usage, or None."""
+    for d in lines_back(path, b'"usage"', chunk):
+        m = d.get("message") if d.get("type") == "assistant" else None
+        if (isinstance(m, dict) and isinstance(m.get("usage"), dict) and not d.get("isSidechain")
+                and m.get("model") != "<synthetic>"):  # <synthetic>: an error Claude Code wrote itself
+            return m.get("model"), m["usage"]
+    return None
+
+
+def session_cwd(term):
+    """The folder the Claude session in terminal `term` works in now: the last `cwd` its transcript wrote (it
+    follows a worktree Claude entered, which the terminal's own folder does not), or None."""
+    rec = read_json(records_dir() / f"{term}.json") if TERMINAL.fullmatch(term or "") else None
+    for d in lines_back((rec or {}).get("transcript") or "", b'"cwd"'):
+        if not d.get("isSidechain") and isinstance(d.get("cwd"), str) and os.path.isdir(d["cwd"]):
+            return d["cwd"]
     return None
 
 
@@ -329,6 +347,8 @@ def main(argv):
         except (OSError, ValueError, subprocess.SubprocessError):
             terminals = None
         out = {"candidates": candidates(terminals, "--cost" in argv[2:]), "core": terminals is not None}
+    elif arg == "cwd":
+        out = {"cwd": session_cwd(argv[2] if len(argv) > 2 else "")}
     elif arg == "dismiss":
         dismiss(argv[2:])
         out = {"ok": True}

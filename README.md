@@ -52,6 +52,17 @@ start of Herdr reminds you.
 - The first change keeps a copy as `settings.json.resume.bak`. Remove takes out exactly those entries.
 - Nothing is written before that click, and nothing leaves the machine.
 
+### Open a tab where Claude works
+
+When Claude Code enters a worktree, its process stays in the folder it started in, and Herdr's new tab opens
+there. `resume.tab-here` opens the tab in the folder the session works in now.
+
+- It reads the last folder from the session's transcript, which the hooks above point to.
+- In a terminal without Claude, or before the hooks are set up, it opens the terminal's folder, as Herdr's own
+  new tab does.
+- Bind it in `~/.config/herdr-app/keys.json`, under `"global"`, in place of `tab.new`: `"cmd-t": "resume.tab-here"`.
+  It needs the resume block in the layout you use.
+
 ## Details
 
 ### Use cases

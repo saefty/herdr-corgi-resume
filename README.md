@@ -1,10 +1,6 @@
 # Corgi · Resume for Herdr
 
-<h3 align="center">Your Claude Code sessions, back after a reboot. Herdr brings your terminals back; this mod brings back the conversations that ran in them, one click each.</h3>
-
-<p align="center"><img src="preview.png" width="88%" alt="The Resume dialog with three Claude sessions, their cache cost and the total" /></p>
-
-<p align="center"><sub>Every picture is the real app in a test window with invented sessions and data from <code>demo/</code>.</sub></p>
+<p align="center"><img src="docs/screenshots/hero.webp" width="100%" alt="Corgi Resume: a Herdr window after a restart with the notification 3 Claude sessions can be resumed, and the Resume dialog listing the three sessions with their cost" /></p>
 
 <p align="center"><sub>✓&nbsp;Free,&nbsp;MIT &nbsp;·&nbsp; ✓&nbsp;Runs&nbsp;locally &nbsp;·&nbsp; ✓&nbsp;herdr-app&nbsp;0.1.14+</sub></p>
 
@@ -15,12 +11,53 @@ folder, under the same address. It never runs the original program again, so the
 from the screen. This mod remembers which session ran in which terminal. When terminals come back without Claude,
 it shows one notification: "3 Claude sessions can be resumed". Click it, pick the sessions, press Resume.
 
-<p align="center"><img src="docs/screenshots/notification.png" width="380" alt="The notification: 3 Claude sessions can be resumed" /></p>
+Every picture on this page is the real app in a test window with invented sessions and data from `demo/`.
+
+## The tour
+
+### After a restart
+
+**Where did my Claude sessions go?** The terminals are back as plain shells, and one notification says how many
+sessions can come back.
+
+![A Herdr window after a restart: the space acme-shop shows a plain shell in ~/code/acme-shop, and a notification at the bottom right says 3 Claude sessions can be resumed](docs/screenshots/notify.webp)
+
+- A small Claude Code hook records which session runs in which Herdr terminal. Leaving Claude yourself deletes the
+  record; a shutdown, logout, OS update or crash keeps it.
+- The mod watches Herdr's terminals. A recorded terminal that is live but no longer runs Claude is offered.
+- The notification shows once per set of sessions. Click it to open the dialog.
+
+### Choosing what to resume
+
+**Which sessions are worth bringing back?** The dialog lists each one with its space and tab, folder, config dir,
+age and what resuming would cost.
+
+![The Resume dialog: acme-shop / checkout, garden-api / 2 and field-notes / 1, each with its folder, config dir, tokens, cost and age, the total 412K tokens and about $2.84 at API prices, Dismiss and Resume all](docs/screenshots/dialog.webp)
+
+- Nothing resumes by itself. Resuming reloads a whole conversation into the prompt cache, which costs tokens, so you
+  tick the ones you want; the total updates with your choice.
+- The estimate is the context size of the session's last turn at Anthropic API list prices.
+- Resume types `claude --resume <id>` into each chosen terminal, in its folder and with the config dir it ran with.
+  Dismiss forgets the rest.
+
+### Set it up once
+
+**What does it need from me?** One click on Set up. Until then nothing is recorded, and every start of Herdr
+reminds you.
+
+![The dialog before Set up: nothing to resume yet, and the Claude Code hooks for ~/.claude and ~/.claude-oss not set up, with a Set up button](docs/screenshots/setup.webp)
+
+- Set up adds one SessionStart and one SessionEnd hook to the `settings.json` of `~/.claude` and every `~/.claude-*`
+  config dir. Your other hooks and settings stay.
+- The first change keeps a copy as `settings.json.resume.bak`. Remove takes out exactly those entries.
+- Nothing is written before that click, and nothing leaves the machine.
+
+## More
 
 Nothing resumes by itself. Resuming reloads a whole conversation, which costs tokens, so you choose each one; the
 dialog shows roughly how many and what that would cost at API prices.
 
-## Use cases
+### Use cases
 
 - **Monday morning after an OS update.** Five terminals had Claude working in them. One click brings back the
   three you still need; Dismiss forgets the rest.
@@ -28,7 +65,7 @@ dialog shows roughly how many and what that would cost at API prices.
 - **Several Claude config dirs.** Sessions started with `CLAUDE_CONFIG_DIR` are resumed with the same config dir,
   so each comes back with the settings and login it ran with.
 
-## How it works
+### How it works
 
 1. A small Claude Code hook (`hook.py`, Python standard library) runs on every SessionStart and SessionEnd. Inside a
    Herdr terminal (`HC_TERMINAL_ID` is set) it writes `~/.config/herdr-app/data/resume/<terminal>.json`: the session
@@ -39,7 +76,7 @@ dialog shows roughly how many and what that would cost at API prices.
 3. The dialog lists them with their space and tab, folder, config dir, last activity, and what resuming costs: the
    cache expired with the reboot, so the first message writes the whole context to the prompt cache again. The
    estimate is the context size of the session's last turn (from the end of its transcript) at Anthropic API list
-   prices, e.g. "≈ 412K tokens to cache · ~$2.06 at API prices" in total for the ticked rows. Resume types
+   prices, e.g. "≈ 412K tokens to cache · ~$2.84 at API prices" in total for the ticked rows. Resume types
    `cd '<folder>'; env CLAUDE_CONFIG_DIR='<dir>' claude --resume <id>` into each chosen terminal (without the `env`
    part for the default `~/.claude`). The quoting works in sh, bash, zsh and fish.
 
@@ -81,7 +118,7 @@ By hand, step by step:
    offered after a restart. With Corgi installed, its popup has a row "Resume Claude sessions" that opens the same
    dialog and says whether the hooks are set up.
 
-<p align="center"><img src="docs/screenshots/set-up.png" width="560" alt="The dialog's hook section before Set up: ~/.claude and ~/.claude-oss not set up" /></p>
+The dialog before Set up is shown in [the tour](#set-it-up-once).
 
 Set up adds one SessionStart and one SessionEnd entry, `python3 ~/.config/herdr-app/mods/resume/hook.py`, to the
 `settings.json` of `~/.claude` and of every `~/.claude-*` folder that has a `settings.json` or a `projects/` folder.

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 (2026-12-01)
+
+### Features
+
+- resume: open a new tab in the folder Claude works in
+
+### Other
+
+- docs: add contributing guide, agent guide and PR template
+- docs(github): add issue forms for bugs and ideas
+- docs(resume): list behavior to preserve; note invented screenshots
+- docs(agents): read Behavior to preserve first, keep gh logged out in test windows
+- chore(git): treat images as binary
+- docs(readme): tour with framed screenshots from a test window
+- docs: plainer wording in README, RECIPE and PROVIDERS
+
 ## 0.4.0 (2026-11-14)
 
 ### Features

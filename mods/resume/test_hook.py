@@ -196,6 +196,21 @@ def test_prices():
     assert p("claude-opus-50", 1) is None and p("gpt-x", 1) is None and p("", 1) is None
 
 
+def test_session_cwd():
+    wt = TMP / "repo-wt"
+    wt.mkdir(exist_ok=True)
+    tr = TMP / "s.jsonl"
+    # the session started in the repo, then entered a worktree; a subagent line and a gone folder don't count
+    tr.write_text("\n".join(json.dumps(x) for x in [
+        {"type": "user", "cwd": str(TMP)}, {"type": "user", "cwd": str(wt)},
+        {"type": "assistant", "cwd": str(TMP), "isSidechain": True}, {"type": "user", "cwd": str(TMP / "gone")}]) + "\n")
+    RECORDS.mkdir(parents=True, exist_ok=True)
+    (RECORDS / "t9.json").write_text(json.dumps({"terminal": "t9", "session_id": "s", "transcript": str(tr)}))
+    assert H.session_cwd("t9") == str(wt)
+    assert H.session_cwd("t8") is None and H.session_cwd("../x") is None
+    (RECORDS / "t9.json").unlink()
+
+
 if __name__ == "__main__":
     try:
         for name, fn in list(globals().items()):

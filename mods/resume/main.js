@@ -8,7 +8,7 @@
 // costs tokens, so only the Resume button sends the command.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, hc, appHome, home, notify, props, closeOverlay, shared, setShared, terminals, theme } from "herdr";
+import { exec, hc, appHome, home, notify, props, closeOverlay, shared, setShared, terminals, theme, nextCommand, focused, run } from "herdr";
 
 const KEY = "resume.notified"; // the candidate set the last notification was about
 let hinted = false; // the "set it up" notification was shown in this app run (module scope: shared by every copy)
@@ -47,12 +47,26 @@ export default class Resume extends View {
   init(_props, cx) {
     this.overlay = props()?.overlay ?? null;
     this.busy = false;
-    if (!this.overlay) return this.hint(cx);
+    if (!this.overlay) { this.commands(cx); return this.hint(cx); }
     this.rows = null; // null: loading
     this.dirs = [];
     this.off = new Set(); // unchecked terminals
     this.err = null;
     this.load(cx);
+  }
+
+  // resume.tab-here: a new tab where the focused terminal works. Beside Claude that is the folder its session works
+  // in now (a worktree it entered stays invisible to Herdr, which sees the folder claude started in); elsewhere,
+  // and when hook.py has no record, the terminal's folder, as Herdr's own tab.new.
+  commands(cx) {
+    cx.spawn(async () => {
+      for (;;) {
+        if (String(await nextCommand()) !== "tab-here") continue;
+        const f = focused();
+        const cwd = (f?.agent && f.terminal ? (await helper("cwd", f.terminal).catch(() => null))?.cwd : null) ?? f?.cwd ?? null;
+        run("tab.new", cwd ? { folder: cwd } : {});
+      }
+    });
   }
 
   // Once per app run, for as long as no config dir is set up: without the hooks nothing is recorded, and after a

@@ -11,11 +11,11 @@ folder, under the same address. It never runs the original program again, so the
 from the screen. This mod remembers which session ran in which terminal. When terminals come back without Claude,
 it shows one notification: "3 Claude sessions can be resumed". Click it, pick the sessions, press Resume.
 
-Every picture on this page is the real app in a test window with invented sessions and data from `demo/`.
+The screenshots on this page show the app in a test window with invented sessions and data from `demo/`.
 
-## The tour
+## What it does
 
-### After a restart
+### Offer the sessions after a restart
 
 **Where did my Claude sessions go?** The terminals are back as plain shells, and one notification says how many
 sessions can come back.
@@ -27,7 +27,7 @@ sessions can come back.
 - The mod watches Herdr's terminals. A recorded terminal that is live but no longer runs Claude is offered.
 - The notification shows once per set of sessions. Click it to open the dialog.
 
-### Choosing what to resume
+### Pick the sessions to resume
 
 **Which sessions are worth bringing back?** The dialog lists each one with its space and tab, folder, config dir,
 age and what resuming would cost.
@@ -40,10 +40,10 @@ age and what resuming would cost.
 - Resume types `claude --resume <id>` into each chosen terminal, in its folder and with the config dir it ran with.
   Dismiss forgets the rest.
 
-### Set it up once
+### Set up the Claude Code hooks
 
-**What does it need from me?** One click on Set up. Until then nothing is recorded, and every start of Herdr
-reminds you.
+The mod needs two Claude Code hooks, added with one click on Set up. Until then nothing is recorded, and every
+start of Herdr reminds you.
 
 ![The dialog before Set up: nothing to resume yet, and the Claude Code hooks for ~/.claude and ~/.claude-oss not set up, with a Set up button](docs/screenshots/setup.webp)
 
@@ -52,16 +52,13 @@ reminds you.
 - The first change keeps a copy as `settings.json.resume.bak`. Remove takes out exactly those entries.
 - Nothing is written before that click, and nothing leaves the machine.
 
-## More
-
-Nothing resumes by itself. Resuming reloads a whole conversation, which costs tokens, so you choose each one; the
-dialog shows roughly how many and what that would cost at API prices.
+## Details
 
 ### Use cases
 
 - **Monday morning after an OS update.** Five terminals had Claude working in them. One click brings back the
   three you still need; Dismiss forgets the rest.
-- **herdr-core crashed.** Same thing: the terminals are back as shells, and the notification offers the sessions.
+- **herdr-core crashed.** The terminals are back as shells, and the notification offers the sessions.
 - **Several Claude config dirs.** Sessions started with `CLAUDE_CONFIG_DIR` are resumed with the same config dir,
   so each comes back with the settings and login it ran with.
 
@@ -118,7 +115,7 @@ By hand, step by step:
    offered after a restart. With Corgi installed, its popup has a row "Resume Claude sessions" that opens the same
    dialog and says whether the hooks are set up.
 
-The dialog before Set up is shown in [the tour](#set-it-up-once).
+A screenshot of the dialog before Set up is in [Set up the Claude Code hooks](#set-up-the-claude-code-hooks).
 
 Set up adds one SessionStart and one SessionEnd entry, `python3 ~/.config/herdr-app/mods/resume/hook.py`, to the
 `settings.json` of `~/.claude` and of every `~/.claude-*` folder that has a `settings.json` or a `projects/` folder.
@@ -135,8 +132,8 @@ The mod runs `python3 hook.py` from its folder and `hc ls` / `hc send`. It reads
 - **Other config dirs:** the hook records whatever `CLAUDE_CONFIG_DIR` a session runs with, wherever it is. Set up
   only finds `~/.claude` and `~/.claude-*`; for a dir elsewhere, add the same two hook entries by hand.
 
-Changed the code itself? Your edits survive `corgi update`: Corgi merges your version, the old release and the new
-one.
+If you change the code itself, your edits survive `corgi update`: Corgi merges your version with the old and the
+new release.
 
 ## Tests
 
